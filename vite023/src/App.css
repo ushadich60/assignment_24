@@ -1,14 +1,15 @@
 .cl_mybox{
 
 
-    width: 35vw;
-    height: 66vh;
+    width: 45vw;
+    height: 96vh;
     box-shadow: 0px 0cm 8px black;
 
     display: flex;
     justify-content: center;
     align-items: center;
     flex-direction: column;
+    row-gap: 20px;
 }
 
 .cl_flex{
