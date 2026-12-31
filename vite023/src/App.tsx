@@ -1,137 +1,152 @@
+import { useEffect, useReducer } from 'react'
 import './App.css'
-import Box from './MUlti_component__/Box.tsx'
-import {InputField} from './COmponent__/inputfield.tsx'
-import { useEffect, useReducer, useState } from 'react';
+import BoxFUll from './componenet____Multi___/box.tsx'
+import Inputfull from './Componenets___/input.tsx'
+import Buttonat from './Componenets___/buttons.tsx'
 
 
 
-
-type mytype3 ={
-name5:string,
-role:string,
-imageUrl:string|undefined,
-error:string|null,
-hasUnsavedChanges:boolean,
-isSaving:boolean
-
-
-};
-
-type mytype3Actions =
-  | { type125: "SET_IMAGE"; payload: string }
-  | {
-      type125: "SET_FIELD" | "SET_ERROR" | "REMOVE_IMAGE" | "SAVE_SUCCESS" | "RESET";
-      payload?: string;
-    }
-  
-let initialstate:mytype3 ={
-  name5:"",
-  role:"",
-  imageUrl:undefined,
-  error:null,
-  hasUnsavedChanges:false,
-  isSaving:false
-
-};
+type State ={
+ usernamevalue:string,
+ Rolevalue:string,
+ actualpicture:string|undefined ,
+ errormessage:string|undefined,
+ issaving:boolean ,
+ titleee:string
 
 
-let texttoinput1:string = " " ;
+}
 
-let texttoinput2:string = " " ;
+type Actions = {
+  types: "modifiusername" | "modifirole" | "modifisora" |"removesora" | "save" | "clearsave" ,
+  payload:string ,
+  payload2?: React.ChangeEvent<HTMLInputElement, HTMLInputElement>  ,
+  payloadfile?:File|null
+  ,payloadfinal? : Blob | MediaSource
+  ,payloadstringi?:string | null
 
-function App() {
-
-  const [selectedImage, setSelectedImage] = useState<File | null>(null);
-
-  function mycompletereducer(offstate:mytype3 ,offaction:mytype3Actions){
-
-    if(offaction.type125=="SAVE_SUCCESS"){
-      return {...offstate }
-
-    }else if (offaction.type125=="RESET"){
-      return {...offstate }
+}
 
 
-    }else if(offaction.type125=="REMOVE_IMAGE"){
-      return {...offstate }
+let initailstate:State ={
+  usernamevalue:"",
+  Rolevalue:"",
+  actualpicture:undefined
+  ,errormessage:undefined 
+  ,issaving:false,
+  titleee:"profile"
+}
 
 
-    }else if(offaction.type125=="SET_ERROR"){
-      return {...offstate }
 
+const Myreducer =(stati:State , actioni:Actions):State =>{
 
-    }else if(offaction.type125=="SET_FIELD"){
-      return {...offstate , name5:texttoinput1,role:texttoinput2,hasUnsavedChanges:true}
+  if(actioni.types=="modifiusername"){
+    return ({...stati , usernamevalue:actioni.payload , titleee:actioni.payload+"   "+stati.issaving});
+  }
 
-
-    }else if(offaction.type125=="SET_IMAGE"){
-
-      return {...offstate , hasUnsavedChanges:true , imageUrl:offaction.payload}
-
-
-    }
-    return offstate;
-
+  if(actioni.types=="modifirole"){
+    return ({...stati , Rolevalue:actioni.payload});
   }
 
 
+  if(actioni.types=="removesora"){
+    let actstate = undefined ;
+    return ({...stati ,actualpicture:actstate });
+  }
+  if(actioni.types=="save"){
+    stati.issaving=true ;
+    
+    return ({...stati });
+  }
+
+    if(actioni.types=="clearsave"){
+    stati.issaving=false ;
+    
+    return ({...stati });
+  }
+
+  if(actioni.types=="modifisora" ){
+     const fifi = actioni.payload2?.target.files?.[0];
+     if(!fifi){
+      stati.errormessage="error";
+      return {...stati , errormessage:"error"};
+     }
+     if(!fifi.type.startsWith("image/")){
+      stati.errormessage="file must be picture";
+       return {...stati , errormessage:"file must be a  picture"} ;
+     }
+     if(fifi.size>2000123){
+      stati.errormessage="file must <2mb";
+      return {...stati,errormessage:"must <2Mb"} ;
+     }
+
+     let previewurl = URL.createObjectURL(fifi);
+
+
+     stati.errormessage="";
+
+    return ({...stati , actualpicture:previewurl});
+  }
+  return stati ;
+
+}
+
+
+function App() {
 
 
 
- let [state,dispatch] = useReducer(mycompletereducer,initialstate) ;
+const [state,dispatchi] =useReducer(Myreducer,initailstate) ;
 
-  useEffect(() => {
-    const imageUrl = state.imageUrl;
-    return () => {
-      if (imageUrl) {
-        URL.revokeObjectURL(imageUrl);
-      }
-    };
-  }, [state.imageUrl]);
+useEffect(()=>{
 
+document.title = state.titleee ;
+
+},[state])
 
   return (
     <>
-    <main className='cl_flex'>
-      <Box>
-      <section>
-        <h1><img src={state.imageUrl} alt="" width={"200px"} height={"200px"} /></h1>
-       
-        <h1>{state.name5.charAt(0)}</h1>
-    
-      </section>
-      <label htmlFor="">enter name</label>
+    <div className='cl_midline'>
+      <BoxFUll>
+        <article className='cl_sora'>  {  !state.actualpicture && state.usernamevalue.charAt(0)}
+          <p><img src={state.actualpicture} alt="" /></p>
+          </article>
+          <div><Inputfull placeholder='name' value={state.usernamevalue} onChange={(value) => dispatchi({ types: "modifiusername", payload: value })} width={200} height={50}/></div>
+          <div><Inputfull placeholder='Role' value={state.Rolevalue} onChange={(value) => dispatchi({ types: "modifirole", payload: value })} width={200} height={50}/></div>
+          <section>
+          <input type="file"   onChange={(valuati)=>{ dispatchi({types:"modifisora", payload:"",payload2:valuati })}} />
+          <p> {state.errormessage}  </p>
 
-      <input type="text" onChange={(ex1)=>{
-        texttoinput1 =ex1.target.value ;
+          </section>
+          <article style={{display:"flex" ,columnGap:"10px"}}>
+            <Buttonat width={130} height={50} placeholder={`${state.issaving? "saving....":"save"} `} functioniii={()=>{
+                 dispatchi({types:"save" , payload:""});
+                 setTimeout(()=>{
+                   
+                  dispatchi({types:"clearsave" , payload:""})
+                 },2000);
+            }}  />
+            <Buttonat width={130} height={50} placeholder='RemoveAvatar' functioniii={()=>{
 
-      }} />
-           <label htmlFor="">enter Role</label>
+                  dispatchi({types:"removesora" , payload:""})
 
-      <input type="text" onChange={(ex2)=>{
-        texttoinput2 =ex2.target.value ;
 
-      }} />
-          <InputField plcholder='name' width={300} height={30} theoffvalue={state.name5}/>
-       <InputField plcholder='Role' width={300} height={30} theoffvalue={state.role}/> 
-        <button onClick={()=>{
+            } }/>
+            <Buttonat width={130} height={50} placeholder='Reset' functioniii={()=>{
 
-          dispatch({type125:"SET_FIELD"});
+              dispatchi({types:"removesora" ,payload:""});
+              dispatchi({types:"clearsave" ,payload:""});
+              dispatchi({types:"modifirole" ,payload:""});
+              dispatchi({types:"modifiusername" ,payload:""});
 
-        }}  >Set fields</button>
-        <input type="file" accept='image/*' onChange={(ew)=>{
-          setSelectedImage(ew.target.files?.[0] ?? null);
-        }}/>
-        <button onClick={()=>{
-          if (selectedImage) {
-            dispatch({
-              type125:"SET_IMAGE",
-              payload:URL.createObjectURL(selectedImage)
-            });
-          }
-        }}>set image</button>
-      </Box>
-    </main>
+
+            }}/>
+            
+            
+            </article>        
+      </BoxFUll>
+    </div>
     </>
   )
 }
